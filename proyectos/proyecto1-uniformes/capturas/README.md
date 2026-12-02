@@ -2,8 +2,7 @@
 
 Flujo pedido: **entradas → recomendación → reglas → registro → folio**.
 Capturas de la app Flutter (versión web, tamaño de teléfono) hablando con Django. El pedido
-`B3AD3E6E` de las capturas está en `backend/db.sqlite3`. Se tomaron con la versión actual de la app
-(2 de diciembre de 2026).
+`B3AD3E6E` de las capturas está en `backend/db.sqlite3`. Se tomaron con la versión actual de la app.
 
 La recomendación y el registro son dos pasos: **«Ver recomendación»** solo calcula la talla (`POST
 recomendar/`, sin folio) y **«Registrar pedido»** guarda el pedido y da el folio (`POST pedidos/`).

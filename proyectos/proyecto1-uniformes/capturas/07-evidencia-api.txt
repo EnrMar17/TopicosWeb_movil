@@ -1,0 +1,200 @@
+=== CASO 1 · ENTRADA (suéter primaria, talla 12 agotada)
+{
+  "prenda_id": 10,
+  "nombre_alumno": "Alumna de prueba",
+  "estatura_cm": 138,
+  "peso_kg": 34,
+  "edad_anios": 9.5,
+  "genero": "nina",
+  "ajuste": "normal",
+  "crecimiento": 1
+}
+
+=== CASO 1 · RECOMENDAR (POST /uniformes/recomendar/): 200, solo calcula, no hay folio ni pedido
+{
+  "prenda": {
+    "id": 10,
+    "nombre": "Suéter",
+    "descripcion": "Suéter azul marino con escudo.",
+    "nivel": "primaria",
+    "precio_mxn": 270.0
+  },
+  "alumno": {
+    "estatura_cm": 138.0,
+    "peso_kg": 34.0,
+    "edad_anios": 9.5,
+    "genero": "nina",
+    "nivel": "primaria",
+    "ajuste": "normal",
+    "crecimiento": true
+  },
+  "talla": "14",
+  "confianza": 0.0,
+  "preferida_por_modelo": "12",
+  "corregida_por_reglas": true,
+  "motivo": "el modelo prefería la talla 12 (94%), pero la talla 12 está agotada; las reglas de la tienda eligieron la 14, una talla arriba",
+  "ranking": [
+    {
+      "talla": "12",
+      "confianza": 0.9429
+    },
+    {
+      "talla": "10",
+      "confianza": 0.0571
+    }
+  ],
+  "descartadas": [
+    {
+      "talla": "12",
+      "confianza": 0.9429,
+      "razon": "la talla 12 está agotada"
+    }
+  ]
+}
+
+=== CASO 1 · PEDIDO REGISTRADO DESDE LA APP, consulta por folio B3AD3E6E (GET /uniformes/pedidos/B3AD3E6E/)
+{
+  "folio": "B3AD3E6E",
+  "estado": "registrado",
+  "creado_en": "2026-12-02T04:49:03.199155+00:00",
+  "prenda": {
+    "id": 10,
+    "nombre": "Suéter",
+    "descripcion": "Suéter azul marino con escudo.",
+    "nivel": "primaria",
+    "precio_mxn": 270.0
+  },
+  "nombre_alumno": "Alumna de prueba",
+  "alumno": {
+    "estatura_cm": 138.0,
+    "peso_kg": 34.0,
+    "edad_anios": 9.5,
+    "genero": "nina",
+    "nivel": "primaria",
+    "ajuste": "normal",
+    "crecimiento": true
+  },
+  "talla": "14",
+  "confianza": 0.0,
+  "preferida_por_modelo": "12",
+  "corregida_por_reglas": true,
+  "motivo": "el modelo prefería la talla 12 (94%), pero la talla 12 está agotada; las reglas de la tienda eligieron la 14, una talla arriba",
+  "ranking": [
+    {
+      "talla": "12",
+      "confianza": 0.9429
+    },
+    {
+      "talla": "10",
+      "confianza": 0.0571
+    }
+  ],
+  "descartadas": [
+    {
+      "talla": "12",
+      "confianza": 0.9429,
+      "razon": "la talla 12 está agotada"
+    }
+  ]
+}
+
+=== CASO 2 · ENTRADA (sin corrección)
+{
+  "prenda_id": 3,
+  "nombre_alumno": "Alumno sin correccion",
+  "estatura_cm": 155,
+  "peso_kg": 45,
+  "edad_anios": 13,
+  "genero": "nino",
+  "ajuste": "normal",
+  "crecimiento": 0
+}
+
+=== CASO 2 · RECOMENDAR: 200, sin folio
+{
+  "prenda": {
+    "id": 3,
+    "nombre": "Playera polo",
+    "descripcion": "Playera polo institucional con escudo bordado.",
+    "nivel": "secundaria",
+    "precio_mxn": 190.0
+  },
+  "alumno": {
+    "estatura_cm": 155.0,
+    "peso_kg": 45.0,
+    "edad_anios": 13.0,
+    "genero": "nino",
+    "nivel": "secundaria",
+    "ajuste": "normal",
+    "crecimiento": false
+  },
+  "talla": "14",
+  "confianza": 0.9531914893617022,
+  "preferida_por_modelo": "14",
+  "corregida_por_reglas": false,
+  "motivo": "árbol de decisión, confianza 95%",
+  "ranking": [
+    {
+      "talla": "14",
+      "confianza": 0.9532
+    },
+    {
+      "talla": "12",
+      "confianza": 0.0255
+    },
+    {
+      "talla": "16",
+      "confianza": 0.0213
+    }
+  ],
+  "descartadas": []
+}
+
+=== CASO 2 · REGISTRAR (POST /uniformes/pedidos/): 201, con folio
+{
+  "folio": "FFE695A4",
+  "estado": "registrado",
+  "creado_en": "2026-12-02T04:50:09.083108+00:00",
+  "prenda": {
+    "id": 3,
+    "nombre": "Playera polo",
+    "descripcion": "Playera polo institucional con escudo bordado.",
+    "nivel": "secundaria",
+    "precio_mxn": 190.0
+  },
+  "nombre_alumno": "Alumno sin correccion",
+  "alumno": {
+    "estatura_cm": 155.0,
+    "peso_kg": 45.0,
+    "edad_anios": 13.0,
+    "genero": "nino",
+    "nivel": "secundaria",
+    "ajuste": "normal",
+    "crecimiento": false
+  },
+  "talla": "14",
+  "confianza": 0.9531914893617022,
+  "preferida_por_modelo": "14",
+  "corregida_por_reglas": false,
+  "motivo": "árbol de decisión, confianza 95%",
+  "ranking": [
+    {
+      "talla": "14",
+      "confianza": 0.9532
+    },
+    {
+      "talla": "12",
+      "confianza": 0.0255
+    },
+    {
+      "talla": "16",
+      "confianza": 0.0213
+    }
+  ],
+  "descartadas": []
+}
+
+=== CASO 3 · edad 4 en primaria: recomendar 422 y pedidos 422 (no se registra)
+{
+  "error": "la edad 4 no corresponde a primaria (de 5 a 13 años); revisa la edad o elige la prenda de otro nivel"
+}

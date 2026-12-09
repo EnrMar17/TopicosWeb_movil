@@ -1,0 +1,31 @@
+Frases de entrenamiento: 437 (8 intenciones)
+Exactitud en el 25 % apartado del CSV: 79.1%
+Validación cruzada (5 pliegues): 80.6% (+/- 2.3%)
+Exactitud en preguntas_prueba.csv (36 frases nuevas): 94.4%
+
+Umbral | se responde | acierto de lo que responde | fuera de dominio detectado
+0.00   | 100%        | 80.5%                      | 84%
+0.20   | 100%        | 80.5%                      | 84%
+0.30   | 98%         | 81.2%                      | 86%  <- el que usa el asistente
+0.40   | 88%         | 84.5%                      | 88%
+0.50   | 74%         | 90.4%                      | 92%
+
+Reporte del 25 % apartado:
+                  precision    recall  f1-score   support
+
+ buscar_producto       1.00      0.45      0.62        11
+       despedida       1.00      0.88      0.93         8
+  explicar_talla       0.78      0.88      0.82         8
+           no_se       0.72      0.91      0.81        46
+     pedir_talla       1.00      0.73      0.84        11
+pregunta_cambios       0.62      0.56      0.59         9
+   rastreo_folio       0.78      1.00      0.88         7
+          saludo       1.00      0.60      0.75        10
+
+        accuracy                           0.79       110
+       macro avg       0.86      0.75      0.78       110
+    weighted avg       0.82      0.79      0.78       110
+
+Errores en preguntas_prueba.csv:
+  «holi»  esperado=saludo  predicho=no_se
+  «como se decidio mi talla»  esperado=explicar_talla  predicho=pedir_talla

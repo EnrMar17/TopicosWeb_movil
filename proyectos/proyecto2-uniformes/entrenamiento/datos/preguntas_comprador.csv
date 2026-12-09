@@ -1,0 +1,438 @@
+texto,intencion
+hola,saludo
+buenas,saludo
+buenos dias,saludo
+buenas tardes,saludo
+buenas noches,saludo
+hey,saludo
+que tal,saludo
+holaa,saludo
+hola buen dia,saludo
+saludos,saludo
+ola,saludo
+hola necesito ayuda,saludo
+hola me ayudas,saludo
+buen dia,saludo
+hola quisiera preguntar algo,saludo
+que onda,saludo
+hola tengo una duda,saludo
+hello,saludo
+hola asistente,saludo
+buenas tardes tengo una pregunta,saludo
+hola como estas,saludo
+hola alguien me atiende,saludo
+buenos días necesito información,saludo
+hi,saludo
+que gusto saludarte,saludo
+hola amigo,saludo
+hola podrias ayudarme,saludo
+buenas me pueden ayudar,saludo
+gracias,despedida
+muchas gracias,despedida
+adios,despedida
+hasta luego,despedida
+nos vemos,despedida
+bye,despedida
+ok gracias,despedida
+perfecto gracias,despedida
+listo gracias,despedida
+eso era todo,despedida
+es todo gracias,despedida
+chao,despedida
+hasta pronto,despedida
+gracias por la ayuda,despedida
+muy amable gracias,despedida
+excelente gracias,despedida
+ya no necesito nada mas,despedida
+con eso es suficiente,despedida
+que tengas buen dia,despedida
+gracias adios,despedida
+ya quedo gracias,despedida
+mil gracias,despedida
+donde esta mi pedido 3E515037,rastreo_folio
+rastrear folio 701b1e00,rastreo_folio
+como va el pedido A1B2C3D4,rastreo_folio
+quiero ver mi pedido,rastreo_folio
+en que estado esta mi pedido,rastreo_folio
+mi folio es 9F00AA12,rastreo_folio
+consulta el folio d2757cbe,rastreo_folio
+ya salio mi pedido 5C4E9B07,rastreo_folio
+cuando llega mi pedido,rastreo_folio
+checa mi pedido 0B7D31EE por favor,rastreo_folio
+estado del folio F4A92C10,rastreo_folio
+no he recibido mi pedido 66D0E8B3,rastreo_folio
+quiero saber como va mi compra,rastreo_folio
+mi numero de pedido es 1A2B3C4D,rastreo_folio
+seguimiento de pedido,rastreo_folio
+ya esta listo mi uniforme,rastreo_folio
+donde va mi pedido,rastreo_folio
+podrias revisar mi folio,rastreo_folio
+tengo el folio 8E3F20AB quiero saber su estado,rastreo_folio
+status de mi pedido,rastreo_folio
+que paso con mi pedido B7C01D93,rastreo_folio
+busca el pedido 4D5E6F70,rastreo_folio
+ya quedo mi pedido,rastreo_folio
+mi uniforme ya esta listo folio 2C3D4E5F,rastreo_folio
+me dices el estado de mi orden,rastreo_folio
+consultar pedido,rastreo_folio
+rastreo,rastreo_folio
+folio E1F2A3B4 como va,rastreo_folio
+necesito saber de mi pedido,rastreo_folio
+verifica mi pedido 7A8B9C0D,rastreo_folio
+por que me salio la talla 10,explicar_talla
+por que me recomendaron esa talla,explicar_talla
+por que no me dieron la talla 12,explicar_talla
+explicame la recomendacion de mi pedido 3E515037,explicar_talla
+como llegaron a esa talla,explicar_talla
+por que el sistema eligio la 14,explicar_talla
+porque me salio una talla chica,explicar_talla
+no entiendo por que me salio esa talla,explicar_talla
+por que cambiaron la talla que queria,explicar_talla
+pedido 701b1e00 por que talla 10,explicar_talla
+de donde sale la talla que me dieron,explicar_talla
+explica por que salio la talla M,explicar_talla
+por que mi hija quedo en talla 8,explicar_talla
+me dices por que esa talla y no otra,explicar_talla
+que significa que las reglas corrigieron la talla,explicar_talla
+por que me dijeron que la 12 estaba agotada,explicar_talla
+por que la confianza es tan baja,explicar_talla
+justifica la talla de mi folio A1B2C3D4,explicar_talla
+por que no me salio la talla que esperaba,explicar_talla
+como decidieron la talla de mi pedido,explicar_talla
+por que talla 10 si mi hijo mide mas,explicar_talla
+explicame el resultado de la talla,explicar_talla
+por que dice corregida por reglas,explicar_talla
+razon de la talla del folio 9F00AA12,explicar_talla
+que talla le compro a mi hijo,pedir_talla
+que talla necesita mi hija de 8 años,pedir_talla
+mi hijo mide 1.30 que talla es,pedir_talla
+ayudame a elegir la talla,pedir_talla
+quiero saber que talla me conviene,pedir_talla
+como se que talla comprar,pedir_talla
+que talla le toca a un niño de 10 años,pedir_talla
+recomiendame una talla,pedir_talla
+cual es la talla de mi hija,pedir_talla
+necesito calcular la talla,pedir_talla
+como tomo las medidas del alumno,pedir_talla
+que medidas necesito para la talla,pedir_talla
+mi niño pesa 30 kilos que talla es,pedir_talla
+talla para secundaria de 1.55,pedir_talla
+no se que talla pedir,pedir_talla
+quiero que me digan que talla comprar,pedir_talla
+me ayudas con la talla,pedir_talla
+hay forma de calcular la talla,pedir_talla
+mi hija esta entre dos tallas cual compro,pedir_talla
+como mido a mi hijo,pedir_talla
+que talla usa un alumno de preparatoria alto,pedir_talla
+talla del sueter para mi hijo,pedir_talla
+que talla de falda para mi niña,pedir_talla
+calcular talla del uniforme,pedir_talla
+con que talla le queda,pedir_talla
+quiero la recomendacion de talla,pedir_talla
+que prendas tienen,buscar_producto
+tienen sueter para primaria,buscar_producto
+cuanto cuesta el pants,buscar_producto
+precios de los uniformes,buscar_producto
+que productos hay,buscar_producto
+tienen playeras polo,buscar_producto
+muestrame el catalogo,buscar_producto
+busco una falda,buscar_producto
+tienen pantalon para secundaria,buscar_producto
+que venden para preescolar,buscar_producto
+lista de uniformes,buscar_producto
+cuanto cuesta la playera,buscar_producto
+tienen shorts deportivos,buscar_producto
+hay sueter para preparatoria,buscar_producto
+que uniformes manejan,buscar_producto
+busco pants de primaria,buscar_producto
+cuanto vale el sueter,buscar_producto
+que ropa tienen para secundaria,buscar_producto
+tienen faldas de primaria,buscar_producto
+disponibilidad de pantalones,buscar_producto
+que piezas incluye el catalogo,buscar_producto
+quiero ver los productos,buscar_producto
+hay pants para prepa,buscar_producto
+precio de la falda,buscar_producto
+me muestras las playeras,buscar_producto
+que tienen para niños de kinder,buscar_producto
+tienen existencia de sueteres,buscar_producto
+catalogo de preparatoria,buscar_producto
+puedo cambiar una prenda,pregunta_cambios
+como hago un cambio de talla,pregunta_cambios
+cuantos dias tengo para cambiar,pregunta_cambios
+si me queda chico lo puedo cambiar,pregunta_cambios
+politica de cambios,pregunta_cambios
+aceptan devoluciones,pregunta_cambios
+me pueden reembolsar,pregunta_cambios
+cambio de talla despues de lavarlo,pregunta_cambios
+puedo devolver un uniforme,pregunta_cambios
+que pasa si la talla no me queda,pregunta_cambios
+hasta cuando puedo cambiar mi pedido,pregunta_cambios
+quiero devolver mi pedido,pregunta_cambios
+el sueter vino con defecto que hago,pregunta_cambios
+puedo cambiar la talla por internet,pregunta_cambios
+piden etiqueta para el cambio,pregunta_cambios
+cambian prendas ya usadas,pregunta_cambios
+como solicito una devolucion,pregunta_cambios
+en cuanto tiempo regresan el dinero,pregunta_cambios
+si la talla esta agotada puedo cambiar,pregunta_cambios
+me queda grande el pants se puede cambiar,pregunta_cambios
+devolucion por defecto de fabrica,pregunta_cambios
+reglas para devolver,pregunta_cambios
+hay cambios en prendas bordadas,pregunta_cambios
+cuanto tiempo tengo para cambiar la ropa,pregunta_cambios
+mi hijo creció puedo cambiar la talla,pregunta_cambios
+quiero cambiar la playera por otra talla,pregunta_cambios
+devuelven el dinero si no me gusta,pregunta_cambios
+hay garantia en las prendas,pregunta_cambios
+hacen envios a domicilio,no_se
+cuanto cuesta el envio,no_se
+en cuantos dias llega,no_se
+hay envio gratis,no_se
+puedo recoger en tienda,no_se
+hasta donde envian,no_se
+cuanto tarda la entrega,no_se
+horario de la tienda,no_se
+mandan a otra ciudad,no_se
+envian a la zona metropolitana,no_se
+costo de envio por compra,no_se
+a que hora entregan,no_se
+puedo pasar por mi pedido,no_se
+en que horario recojo,no_se
+cuanto tardan en entregar un uniforme,no_se
+envian a escuelas,no_se
+hay entrega el mismo dia,no_se
+entregan en sabado,no_se
+recoger en sucursal tiene costo,no_se
+a partir de cuanto el envio es gratis,no_se
+que dias reparten,no_se
+hacen entregas en mi colonia,no_se
+tiempo de entrega,no_se
+quiero que me lo envien a casa,no_se
+donde esta la tienda,no_se
+pueden enviarlo a la escuela,no_se
+cuanto cobran de envio,no_se
+en cuanto tiempo esta listo para recoger,no_se
+bordan el nombre del alumno,no_se
+el escudo ya viene bordado,no_se
+cuanto cuesta bordar el nombre,no_se
+cuanto tarda el bordado,no_se
+puedo pedir bordado del nombre,no_se
+bordan escudos de la escuela,no_se
+el bordado tiene costo,no_se
+las prendas bordadas se pueden cambiar,no_se
+ponen el nombre en la ropa,no_se
+quiero bordado personalizado,no_se
+que escudo traen las playeras,no_se
+incluye bordado el sueter,no_se
+bordado en el pants,no_se
+cuantos dias extra por el bordado,no_se
+si bordo el nombre ya no puedo cambiar,no_se
+bordan iniciales,no_se
+ponen el logo de la escuela,no_se
+precio del bordado,no_se
+se puede bordar despues de comprar,no_se
+tiene escudo el uniforme,no_se
+el nombre va bordado o impreso,no_se
+bordado por prenda cuanto es,no_se
+se borda en todas las prendas,no_se
+quiero el nombre de mi hijo en la playera,no_se
+como puedo pagar,no_se
+aceptan tarjeta,no_se
+puedo pagar con transferencia,no_se
+pagan en efectivo en tienda,no_se
+formas de pago,no_se
+dan factura,no_se
+como pido mi factura,no_se
+hasta cuando puedo facturar,no_se
+aceptan tarjeta de debito,no_se
+puedo pagar a meses,no_se
+se paga contra entrega,no_se
+que datos necesito para la factura,no_se
+me mandan la factura por correo,no_se
+metodos de pago,no_se
+puedo pagar al recoger,no_se
+aceptan paypal,no_se
+hay descuento por pagar en efectivo,no_se
+se puede pagar con vales,no_se
+necesito factura de mi compra,no_se
+cuando me llega la factura,no_se
+pago con tarjeta de credito,no_se
+aceptan transferencias bancarias,no_se
+puedo apartar y pagar despues,no_se
+como se paga el pedido,no_se
+que incluye el paquete completo,no_se
+paquete de primaria,no_se
+hay paquetes de uniformes,no_se
+que trae el paquete basico,no_se
+cuanto cuesta el paquete completo de secundaria,no_se
+hay descuento por paquete,no_se
+paquete para preescolar,no_se
+que piezas vienen en el paquete,no_se
+el paquete incluye pants,no_se
+combo de uniforme completo,no_se
+hay paquete para preparatoria,no_se
+cual es la diferencia entre paquete basico y completo,no_se
+vale la pena comprar el paquete,no_se
+paquete con playera y sueter,no_se
+hay ofertas en uniformes,no_se
+uniforme completo para kinder,no_se
+que trae el paquete de secundaria,no_se
+cuanto me ahorro con el paquete,no_se
+incluye zapatos el paquete,no_se
+cual es el precio del paquete,no_se
+que combos tienen,no_se
+puedo armar mi propio paquete,no_se
+cual es el clima en marte,no_se
+receta de pastel,no_se
+quien gano el partido,no_se
+dime un chiste,no_se
+cuanto es dos mas dos,no_se
+que hora es en japon,no_se
+recomiendame una pelicula,no_se
+como se hace un taco,no_se
+eres tonto,no_se
+no sirves,no_se
+estas feo bot,no_se
+jajaja,no_se
+asdfgh,no_se
+quien es el presidente,no_se
+ayudame con mi tarea de matematicas,no_se
+cuanto cuesta un iphone,no_se
+vendes pizza,no_se
+cual es tu color favorito,no_se
+como llego a la luna,no_se
+me prestas dinero,no_se
+quiero comprar una laptop,no_se
+a cuanto esta el dolar,no_se
+que opinas de la politica,no_se
+te amo,no_se
+cuentame una historia,no_se
+como instalo windows,no_se
+abre mi correo,no_se
+dime la capital de francia,no_se
+cuantos años tienes,no_se
+llama a mi mama,no_se
+mmm,no_se
+no se,no_se
+quiero hablar con una persona,no_se
+pasame con un humano,no_se
+holaa buenas tardes,saludo
+que hay,saludo
+buenas buenas,saludo
+hola hola,saludo
+muy buenos dias,saludo
+hola disculpa,saludo
+buenas noches me pueden atender,saludo
+saludos cordiales,saludo
+holis,saludo
+hola buenas,saludo
+hola tengo una consulta,saludo
+quedo atento gracias,despedida
+te lo agradezco,despedida
+mucho gusto hasta luego,despedida
+agradezco tu ayuda,despedida
+perfecto eso es todo,despedida
+muchisimas gracias por la informacion,despedida
+vale gracias,despedida
+cuidate,despedida
+hasta mañana,despedida
+ya con eso me quedo claro gracias,despedida
+mandan a otro estado,no_se
+entregan fuera de la ciudad,no_se
+hacen envios a otros municipios,no_se
+cuanto sale mandarlo a mi casa,no_se
+a que hora abre la tienda,no_se
+la tienda abre en domingo,no_se
+envian por paqueteria,no_se
+cuantos dias habiles tarda el envio,no_se
+puedo pasar a recogerlo hoy,no_se
+que precio tiene el combo de uniforme,no_se
+cuanto vale el paquete de primaria,no_se
+cuanto cuesta el uniforme completo,no_se
+tienen paquetes para secundaria,no_se
+que viene incluido en el paquete completo,no_se
+el combo incluye sueter,no_se
+precio de un paquete basico,no_se
+tienen precio especial por comprar todo junto,no_se
+como se decide la talla en mi pedido,explicar_talla
+quiero entender por que me dieron esa talla,explicar_talla
+en que se basaron para la talla de mi folio,explicar_talla
+la talla que me salio es distinta a la que pense por que,explicar_talla
+como calcularon la talla de mi hijo en el pedido,explicar_talla
+me explicas la talla de mi pedido,explicar_talla
+por que me salio la 14 y no la 16,explicar_talla
+no me convence la talla que salio explicame,explicar_talla
+cuanto cuestan los pants y la playera,buscar_producto
+que sueteres hay disponibles,buscar_producto
+tienen uniformes de deporte,buscar_producto
+me interesa ver las faldas,buscar_producto
+hay ropa deportiva para primaria,buscar_producto
+cuanto cuesta un pantalon,buscar_producto
+quiero ver lo que tienen de preescolar,buscar_producto
+mi hijo esta entre dos tallas que compro,pedir_talla
+que talla elijo para mi hija de 12 años,pedir_talla
+me ayudan a saber la talla correcta,pedir_talla
+como puedo saber la talla exacta,pedir_talla
+necesito la talla para un alumno de secundaria,pedir_talla
+mi hija mide 1.45 y pesa 38 kilos que talla es,pedir_talla
+cuantos centimetros mide la talla 10,no_se
+cuanto mide el monte everest,no_se
+como se llama el perro de mi vecino,no_se
+mi gato esta enfermo que le doy,no_se
+que me recomiendas para el dolor de cabeza,no_se
+quien invento el telefono,no_se
+cuanto falta para navidad,no_se
+cual es el mejor celular,no_se
+como se llega al aeropuerto,no_se
+ayudame a escribir una carta,no_se
+traduceme esta frase al ingles,no_se
+quien es el mejor futbolista,no_se
+a que hora sale el sol,no_se
+cuanto cuesta una casa,no_se
+como hago una tarjeta de cumpleaños,no_se
+que pelicula me recomiendas,no_se
+quiero reservar un hotel,no_se
+cuantos habitantes tiene mexico,no_se
+dime algo interesante,no_se
+estoy aburrido,no_se
+eres un robot,no_se
+como te llamas,no_se
+tengo hambre,no_se
+llueve hoy,no_se
+cuanto cuesta un boleto de avion,no_se
+quien pinto la mona lisa,no_se
+ayudame con mi tarea de historia,no_se
+vendes celulares,no_se
+cual es tu comida favorita,no_se
+mi hijo mide 140 y pesa 35 kilos,pedir_talla
+mide 1.25 pesa 24 kg y tiene 7 años que talla le queda,pedir_talla
+niña de 10 años 140 cm 33 kg,pedir_talla
+que talla de sueter para primaria,pedir_talla
+que talla de pants le pongo a mi niño de 6 años,pedir_talla
+tengo las medidas de mi hija me dices la talla,pedir_talla
+pesa 40 kilos y mide metro y medio,pedir_talla
+talla de playera polo para secundaria,pedir_talla
+quiero el uniforme holgado que talla seria,pedir_talla
+es para mi sobrino de 12 años que talla le compro,pedir_talla
+si le queda grande lo puedo cambiar,pregunta_cambios
+cuantos dias tengo para devolver una prenda,pregunta_cambios
+puedo cambiar el pantalon por otra talla,pregunta_cambios
+me regresan mi dinero si no me gusta,pregunta_cambios
+la prenda venia rota que hago,pregunta_cambios
+hacen reembolsos,pregunta_cambios
+como solicito un cambio de talla,pregunta_cambios
+que formas de pago aceptan,no_se
+puedo pagar en efectivo,no_se
+aceptan transferencia,no_se
+tienen meses sin intereses,no_se
+puedo pagar al recibir,no_se
+reciben tarjeta de credito,no_se
+se puede pagar con paypal,no_se
+tienen faldas para primaria,buscar_producto
+que prendas hay para preescolar,buscar_producto
+cuanto cuesta el sueter de secundaria,buscar_producto
+venden shorts deportivos,buscar_producto
+precio de la playera polo,buscar_producto
+hay pantalones para prepa,buscar_producto
+muestrame los sueteres,buscar_producto

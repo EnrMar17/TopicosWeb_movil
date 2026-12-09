@@ -1,0 +1,37 @@
+texto,intencion
+buenas noches quisiera info,saludo
+holi,saludo
+muy buenas,saludo
+vale gracias por todo,despedida
+hasta la proxima,despedida
+te agradezco mucho,despedida
+como va lo mio 9A8B7C6D,rastreo_folio
+quiero saber donde esta el pedido que hice,rastreo_folio
+revisa el estatus del folio 4B3A2910,rastreo_folio
+por que me tocó la 10 y no la 12 en el pedido 5E6F7A8B,explicar_talla
+explica la talla que me salio,explicar_talla
+como se decidio mi talla,explicar_talla
+que talla debe usar mi hijo de 11 años,pedir_talla
+no se que talla escoger para mi niña,pedir_talla
+como saco la talla correcta,pedir_talla
+que ropa de primaria venden,buscar_producto
+cuanto salen los pants,buscar_producto
+tienen pantalones,buscar_producto
+puedo regresar el uniforme si no queda,pregunta_cambios
+tengo tiempo para cambiar una talla,pregunta_cambios
+y si salio defectuoso me lo cambian,pregunta_cambios
+cuanto tarda en llegar a mi casa,no_se
+se puede recoger en la tienda,no_se
+mandan hasta mi ciudad,no_se
+le ponen el nombre a la ropa,no_se
+cuanto cobran por poner el nombre,no_se
+traen escudo bordado,no_se
+puedo pagar con mi tarjeta,no_se
+me dan factura,no_se
+se puede pagar en la tienda,no_se
+que viene en el paquete,no_se
+hay un uniforme completo con descuento,no_se
+cuanto cuesta el combo de primaria,no_se
+quien descubrio america,no_se
+cuanto mide la torre eiffel,no_se
+mi perro no quiere comer,no_se

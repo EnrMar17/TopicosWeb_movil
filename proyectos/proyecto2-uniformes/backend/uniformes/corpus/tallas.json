@@ -1,0 +1,23 @@
+[
+  {
+    "id": "medidas-01",
+    "documento": "Cómo tomar las medidas",
+    "fecha": "2026-08-01",
+    "intencion": "pedir_talla",
+    "texto": "Para calcular la talla necesitas la estatura en centímetros (sin zapatos, de la cabeza a los pies), el peso en kilos y la edad del alumno. También dinos si prefieres el uniforme ajustado, normal u holgado, y si quieres dejar espacio para que crezca."
+  },
+  {
+    "id": "medidas-02",
+    "documento": "Si la talla está agotada",
+    "fecha": "2026-11-26",
+    "intencion": "pedir_talla",
+    "texto": "Si la talla sugerida está agotada, se ofrece primero la siguiente talla hacia arriba; solo se ofrece una menor cuando no pediste holgura ni espacio para crecer, y nunca a más de una talla de distancia."
+  },
+  {
+    "id": "medidas-03",
+    "documento": "Si está entre dos tallas",
+    "fecha": "2026-11-26",
+    "intencion": "pedir_talla",
+    "texto": "Si el alumno parece estar entre dos tallas, calcula la talla con sus medidas actuales e indica si quieres espacio para que crezca. Pruébale la prenda antes de quitarle la etiqueta, para poder cambiarla si no le queda."
+  }
+]

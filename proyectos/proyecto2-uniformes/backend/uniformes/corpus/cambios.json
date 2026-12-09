@@ -1,0 +1,23 @@
+[
+  {
+    "id": "cambios-01",
+    "documento": "Política de cambios",
+    "fecha": "2026-11-26",
+    "intencion": "pregunta_cambios",
+    "texto": "El plazo para cambiar una prenda por otra talla es de 15 días a partir de que la recibes, siempre que conserve su etiqueta y no se haya lavado."
+  },
+  {
+    "id": "cambios-02",
+    "documento": "Cómo solicitar un cambio",
+    "fecha": "2026-08-01",
+    "intencion": "pregunta_cambios",
+    "texto": "Para solicitar un cambio de talla lleva la prenda a la tienda o escribe con tu folio. El cambio es por otra talla de la misma prenda y depende de las existencias. Si la talla que necesitas está agotada, te avisamos y puedes esperar a que se surta."
+  },
+  {
+    "id": "cambios-03",
+    "documento": "Devoluciones y garantía",
+    "fecha": "2026-11-26",
+    "intencion": "pregunta_cambios",
+    "texto": "Solo hay reembolso cuando la prenda tiene un defecto de fabricación, y se solicita dentro de los 30 días a partir de que la recibes. El reembolso se hace al mismo medio de pago y tarda de 5 a 10 días hábiles. No hacemos reembolsos por talla equivocada, para eso aplica el cambio de talla."
+  }
+]

@@ -1,0 +1,59 @@
+# Proyecto 2 (uniformes escolares + asistente): corre las pruebas del servidor y de la app y compila la web.
+# Solo se dispara cuando cambia algo de esa carpeta (o este archivo), o a mano desde Actions.
+name: Proyecto 2 uniformes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "proyectos/proyecto2-uniformes/**"
+      - ".github/workflows/proyecto2-uniformes.yml"
+  pull_request:
+    paths:
+      - "proyectos/proyecto2-uniformes/**"
+      - ".github/workflows/proyecto2-uniformes.yml"
+  workflow_dispatch:
+
+jobs:
+  servidor:
+    name: Servidor (Django + modelos)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proyectos/proyecto2-uniformes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: proyectos/proyecto2-uniformes/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Las migraciones están al día
+        working-directory: proyectos/proyecto2-uniformes/backend
+        run: python manage.py makemigrations --check --dry-run
+      - name: Pruebas del servidor (recomendador con sus tres .joblib y asistente)
+        working-directory: proyectos/proyecto2-uniformes/backend
+        run: python manage.py test uniformes -v 2
+
+  app:
+    name: App Flutter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proyectos/proyecto2-uniformes/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniformes-asistente-web
+          path: proyectos/proyecto2-uniformes/app/build/web

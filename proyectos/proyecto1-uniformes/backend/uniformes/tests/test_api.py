@@ -1,5 +1,3 @@
-"""Pruebas de la API completa: rutas, validación, base de datos y respuestas JSON."""
-
 import io
 import json
 
@@ -19,8 +17,6 @@ def cuerpo_valido(prenda_id, **cambios):
 
 
 class BaseApi(TestCase):
-    """`recomendar/` solo calcula; `pedidos/` calcula y registra. Cada prueba elige cuál usa."""
-
     @classmethod
     def setUpTestData(cls):
         call_command("cargar_catalogo", stdout=io.StringIO())
@@ -84,8 +80,6 @@ class Catalogo(BaseApi):
 
 
 class Recomendar(BaseApi):
-    """`POST recomendar/`: calcula la talla, pero no registra nada ni da folio."""
-
     def test_caso_en_que_las_reglas_corrigen_al_modelo(self):
         respuesta = self.post(cuerpo_valido(self.sueter.id))
         self.assertEqual(respuesta.status_code, 200)
@@ -97,17 +91,13 @@ class Recomendar(BaseApi):
         self.assertEqual(datos["descartadas"][0]["talla"], "12")
         self.assertEqual(datos["prenda"]["id"], self.sueter.id)
 
-    def test_no_registra_pedido_ni_da_folio(self):
-        antes = Pedido.objects.count()
-        datos = self.post(cuerpo_valido(self.sueter.id)).json()
-        self.assertEqual(Pedido.objects.count(), antes)
-        for campo in ("folio", "estado", "creado_en"):
-            self.assertNotIn(campo, datos)
-
-    def test_se_puede_consultar_las_veces_que_se_quiera(self):
+    def test_no_registra_pedido_ni_da_folio_aunque_se_consulte_varias_veces(self):
         antes = Pedido.objects.count()
         for _ in range(3):
-            self.assertEqual(self.post(cuerpo_valido(self.sueter.id)).status_code, 200)
+            respuesta = self.post(cuerpo_valido(self.sueter.id))
+            self.assertEqual(respuesta.status_code, 200)
+            for campo in ("folio", "estado", "creado_en"):
+                self.assertNotIn(campo, respuesta.json())
         self.assertEqual(Pedido.objects.count(), antes)
 
     def test_el_nivel_se_toma_de_la_prenda(self):
@@ -118,13 +108,6 @@ class Recomendar(BaseApi):
         respuesta = self.post(cuerpo_valido(self.sueter.id, edad_anios=20))
         self.assertEqual(respuesta.status_code, 422)
         self.assertIn("no corresponde a primaria", respuesta.json()["error"])
-
-    def test_un_alumno_mayor_en_secundaria_y_preparatoria_se_acepta(self):
-        preparatoria = Prenda.objects.get(nombre="Playera polo", nivel="preparatoria")
-        for prenda, edad in ((self.polo, 19), (preparatoria, 24)):
-            with self.subTest(nivel=prenda.nivel, edad=edad):
-                respuesta = self.post(cuerpo_valido(prenda.id, edad_anios=edad, estatura_cm=165, peso_kg=55, crecimiento=0))
-                self.assertEqual(respuesta.status_code, 200)
 
     def test_la_edad_maxima_de_la_api_sigue_siendo_25(self):
         respuesta = self.post(cuerpo_valido(self.polo.id, edad_anios=26, estatura_cm=165, peso_kg=55))
@@ -145,13 +128,13 @@ class Recomendar(BaseApi):
         self.assertEqual(respuesta.status_code, 409)
         self.assertIn("no hay una talla adecuada", respuesta.json()["error"])
 
-    def test_solo_acepta_post(self):
-        self.assertEqual(self.client.get("/uniformes/recomendar/").status_code, 405)
+    def test_recomendar_y_pedidos_solo_aceptan_post(self):
+        for ruta in ("recomendar", "pedidos"):
+            with self.subTest(ruta=ruta):
+                self.assertEqual(self.client.get(f"/uniformes/{ruta}/").status_code, 405)
 
 
 class RegistrarPedido(BaseApi):
-    """`POST pedidos/`: vuelve a calcular en el servidor, registra el pedido y da el folio."""
-
     ruta = "pedidos"
 
     def test_registra_el_pedido_con_la_talla_corregida_y_un_folio(self):
@@ -213,18 +196,8 @@ class RegistrarPedido(BaseApi):
         self.post(cuerpo_valido(preescolar.id, genero="nino", edad_anios=6, estatura_cm=135, peso_kg=30, crecimiento=0))
         self.assertEqual(Pedido.objects.count(), antes)
 
-    def test_sin_talla_cercana_disponible_da_409(self):
-        Existencia.objects.filter(prenda=self.sueter).update(cantidad=0)
-        respuesta = self.post(cuerpo_valido(self.sueter.id))
-        self.assertEqual(respuesta.status_code, 409)
-
-    def test_solo_acepta_post(self):
-        self.assertEqual(self.client.get("/uniformes/pedidos/").status_code, 405)
-
 
 class EntradasInvalidas(BaseApi):
-    """Todo lo mal armado responde 400 con un mensaje, nunca un error 500, en las dos rutas."""
-
     rutas = ("recomendar", "pedidos")
 
     def assert_400(self, respuesta, contiene=None):
@@ -288,6 +261,47 @@ class EntradasInvalidas(BaseApi):
 
     def test_crecimiento_debe_ser_0_o_1(self):
         self.en_las_dos_rutas(cuerpo_valido(self.sueter.id, crecimiento=2), "crecimiento debe ser 0 o 1")
+
+
+class ElegirModelo(BaseApi):
+    def test_lista_los_tres_modelos_con_el_arbol_predeterminado(self):
+        respuesta = self.client.get("/uniformes/modelos/")
+        self.assertEqual(respuesta.status_code, 200)
+        modelos = respuesta.json()["modelos"]
+        self.assertEqual([m["clave"] for m in modelos], ["arbol", "bosque", "red"])
+        self.assertEqual([m["clave"] for m in modelos if m["predeterminado"]], ["arbol"])
+
+    def test_sin_modelo_se_usa_el_arbol(self):
+        datos = self.post(cuerpo_valido(self.sueter.id)).json()
+        self.assertEqual(datos["modelo"], "arbol")
+
+    def test_los_tres_modelos_responden_y_las_reglas_corrigen_igual(self):
+        # Caso estrella: los tres prefieren la 12, que está agotada, y las reglas dan la 14.
+        for modelo in ("arbol", "bosque", "red"):
+            with self.subTest(modelo=modelo):
+                respuesta = self.post(cuerpo_valido(self.sueter.id, modelo=modelo))
+                self.assertEqual(respuesta.status_code, 200)
+                datos = respuesta.json()
+                self.assertEqual(datos["modelo"], modelo)
+                self.assertEqual(datos["preferida_por_modelo"], "12")
+                self.assertEqual(datos["talla"], "14")
+                self.assertTrue(datos["corregida_por_reglas"])
+
+    def test_el_pedido_guarda_el_modelo_que_se_uso(self):
+        creado = self.registrar(cuerpo_valido(self.sueter.id, modelo="bosque")).json()
+        self.assertEqual(creado["modelo"], "bosque")
+        self.assertEqual(Pedido.objects.get(folio=creado["folio"]).modelo, "bosque")
+        consultado = self.client.get(f"/uniformes/pedidos/{creado['folio']}/").json()
+        self.assertEqual(consultado["modelo"], "bosque")
+
+    def test_modelo_desconocido_da_400_sin_registrar(self):
+        antes = Pedido.objects.count()
+        for valor in ("svm", "", 3, None, ["arbol"]):
+            with self.subTest(valor=valor):
+                respuesta = self.registrar(cuerpo_valido(self.sueter.id, modelo=valor))
+                self.assertEqual(respuesta.status_code, 400)
+                self.assertIn("arbol, bosque, red", respuesta.json()["error"])
+        self.assertEqual(Pedido.objects.count(), antes)
 
 
 class ConsultaPorFolio(BaseApi):

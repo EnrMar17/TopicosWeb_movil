@@ -11,8 +11,6 @@ NIVELES = [
 
 
 class Prenda(models.Model):
-    """Una prenda del catálogo de uniformes."""
-
     nombre = models.CharField(max_length=80)
     descripcion = models.TextField(blank=True)
     nivel = models.CharField(max_length=20, choices=NIVELES)
@@ -23,8 +21,6 @@ class Prenda(models.Model):
 
 
 class Existencia(models.Model):
-    """Cuántas piezas quedan de una prenda en una talla."""
-
     prenda = models.ForeignKey(Prenda, on_delete=models.CASCADE, related_name="existencias")
     talla = models.CharField(max_length=3)
     cantidad = models.PositiveIntegerField(default=0)
@@ -41,8 +37,6 @@ def generar_folio():
 
 
 class Pedido(models.Model):
-    """Solicitud registrada con la talla que recomendó el sistema."""
-
     folio = models.CharField(max_length=8, unique=True, default=generar_folio)
     prenda = models.ForeignKey(Prenda, on_delete=models.PROTECT, related_name="pedidos")
     nombre_alumno = models.CharField(max_length=80, blank=True)
@@ -57,6 +51,7 @@ class Pedido(models.Model):
     crecimiento = models.BooleanField(default=False)
 
     # Lo que respondió el servidor
+    modelo = models.CharField(max_length=10, default="arbol")
     talla = models.CharField(max_length=3)
     confianza = models.FloatField()
     preferida_por_modelo = models.CharField(max_length=3)

@@ -4,7 +4,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .recomendador import SinRecomendacion, obtener_recomendador
+from .recomendador import MODELO_PREDETERMINADO, MODELOS, SinRecomendacion, obtener_recomendador
 from .repositorio import RepositorioCatalogo, RepositorioPedidos
 
 catalogo = RepositorioCatalogo()
@@ -47,6 +47,7 @@ def _pedido_a_dict(pedido):
             "ajuste": pedido.ajuste,
             "crecimiento": pedido.crecimiento,
         },
+        "modelo": pedido.modelo,
         "talla": pedido.talla,
         "confianza": pedido.confianza,
         "preferida_por_modelo": pedido.preferida_por_modelo,
@@ -59,6 +60,14 @@ def _pedido_a_dict(pedido):
 
 def estado(request):
     return _json({"servicio": "uniformes", "version": 1})
+
+
+@require_GET
+def listar_modelos(request):
+    return _json({"modelos": [
+        {"clave": clave, "nombre": nombre, "predeterminado": clave == MODELO_PREDETERMINADO}
+        for clave, (nombre, _archivo) in MODELOS.items()
+    ]})
 
 
 @require_GET
@@ -82,7 +91,6 @@ def detalle_prenda(request, prenda_id):
 
 
 def _leer_alumno(cuerpo, nivel):
-    """Valida el cuerpo y devuelve (alumno, error)."""
     campos = ["estatura_cm", "peso_kg", "edad_anios", "genero", "ajuste"]
     faltantes = [c for c in campos if c not in cuerpo]
     if faltantes:
@@ -114,10 +122,6 @@ def _leer_alumno(cuerpo, nivel):
 
 
 def _calcular(request):
-    """Valida la petición y le pide la talla al recomendador, sin guardar nada.
-
-    Devuelve `((prenda, cuerpo, alumno, sugerencia), None)` o `(None, respuesta de error)`.
-    """
     try:
         cuerpo = json.loads(request.body)
     except (ValueError, RecursionError):  # mal formado, no UTF-8 o demasiado anidado
@@ -136,8 +140,13 @@ def _calcular(request):
     if error:
         return None, _json(error, status=400)
 
+    # Opcional: si no viene, se usa el árbol.
+    modelo = cuerpo.get("modelo", MODELO_PREDETERMINADO)
+    if not isinstance(modelo, str) or modelo not in MODELOS:
+        return None, _json({"error": "modelo debe ser uno de: " + ", ".join(MODELOS)}, status=400)
+
     try:
-        sugerencia = obtener_recomendador().sugerir(alumno, catalogo.tallas_agotadas(prenda))
+        sugerencia = obtener_recomendador(modelo).sugerir(alumno, catalogo.tallas_agotadas(prenda))
     except SinRecomendacion as error:
         return None, _json({"error": str(error)}, status=error.codigo)
     return (prenda, cuerpo, alumno, sugerencia), None
@@ -155,6 +164,7 @@ def _recomendacion_a_dict(prenda, alumno, sugerencia):
             "ajuste": alumno["ajuste"],
             "crecimiento": bool(alumno["crecimiento"]),
         },
+        "modelo": sugerencia.modelo,
         "talla": sugerencia.talla,
         "confianza": sugerencia.confianza,
         "preferida_por_modelo": sugerencia.preferida_por_modelo,
@@ -168,7 +178,6 @@ def _recomendacion_a_dict(prenda, alumno, sugerencia):
 @csrf_exempt
 @require_POST
 def recomendar(request):
-    """Solo calcula la talla: no registra pedido ni da folio. Sirve para ver la recomendación antes."""
     resultado, error = _calcular(request)
     if error:
         return error
@@ -179,7 +188,6 @@ def recomendar(request):
 @csrf_exempt
 @require_POST
 def crear_pedido(request):
-    """Vuelve a calcular en el servidor (no confía en lo que mostró la app), registra y da el folio."""
     resultado, error = _calcular(request)
     if error:
         return error
@@ -195,6 +203,7 @@ def crear_pedido(request):
         nivel=alumno["nivel"],
         ajuste=alumno["ajuste"],
         crecimiento=bool(alumno["crecimiento"]),
+        modelo=sugerencia.modelo,
         talla=sugerencia.talla,
         confianza=sugerencia.confianza,
         preferida_por_modelo=sugerencia.preferida_por_modelo,

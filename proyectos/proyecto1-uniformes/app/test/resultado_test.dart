@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uniformes_app/modelos/alumno.dart';
 import 'package:uniformes_app/modelos/pedido.dart';
+import 'package:uniformes_app/pantallas/pedido_registrado.dart';
 import 'package:uniformes_app/pantallas/resultado_recomendacion.dart';
 
 const prendaJson = {'id': 10, 'nombre': 'Suéter', 'descripcion': '', 'nivel': 'primaria', 'precio_mxn': 270.0};
@@ -55,6 +56,14 @@ Future<void> mostrar(WidgetTester tester, Recomendacion resultado, {Alumno? alum
 }
 
 void main() {
+  testWidgets('dice con qué modelo se calculó la talla', (tester) async {
+    await mostrar(tester, recomendacion(corregida: false), alumno: alumno);
+    expect(find.text('Modelo: Árbol de decisión'), findsOneWidget);
+
+    await mostrar(tester, Recomendacion.fromJson({...datos(corregida: false), 'modelo': 'bosque'}));
+    expect(find.text('Modelo: Random Forest'), findsOneWidget);
+  });
+
   group('pedido ya registrado', () {
     testWidgets('cuando las reglas corrigen, la pantalla lo dice y muestra la talla final y el folio', (tester) async {
       await mostrar(tester, pedido(corregida: true));
@@ -63,6 +72,7 @@ void main() {
       expect(find.text('Talla elegida por las reglas de la tienda'), findsOneWidget);
       expect(find.text('Pedido registrado'), findsOneWidget);
       expect(find.text('Folio: 5AA4AC92'), findsOneWidget);
+      expect(find.text('Detalle del pedido'), findsOneWidget);
     });
 
     testWidgets('cuando el modelo acierta, muestra su confianza', (tester) async {
@@ -86,12 +96,13 @@ void main() {
       expect(find.text('14'), findsWidgets);
       expect(find.text('Las reglas corrigieron al modelo'), findsOneWidget);
       expect(find.text('Pedido sin registrar'), findsOneWidget);
+      expect(find.text('Recomendación'), findsOneWidget);
       expect(find.textContaining('Folio:'), findsNothing);
       expect(find.text('Registrar pedido'), findsOneWidget);
       expect(find.text('Ir al inicio'), findsNothing);
     });
 
-    testWidgets('al registrar, manda el formulario a pedidos/ y muestra el folio', (tester) async {
+    testWidgets('al registrar, manda el formulario a pedidos/ y abre el comprobante con el folio', (tester) async {
       late http.Request enviada;
       await http.runWithClient(() async {
         await mostrar(tester, recomendacion(corregida: true), alumno: alumno);
@@ -109,9 +120,10 @@ void main() {
       expect(enviada.method, 'POST');
       expect(enviada.url.path, '/uniformes/pedidos/');
       expect(jsonDecode(enviada.body)['prenda_id'], 10);
-      expect(find.text('Pedido registrado'), findsOneWidget);
+      expect(find.byType(PantallaPedidoRegistrado), findsOneWidget);
       expect(find.text('Folio: ABC12345'), findsOneWidget);
       expect(find.text('Pedido sin registrar'), findsNothing);
+      expect(find.text('Ranking de tallas'), findsNothing);
     });
 
     testWidgets('si el servidor rechaza el registro, muestra el error y deja volver a intentar', (tester) async {
@@ -125,9 +137,37 @@ void main() {
             headers: {'content-type': 'application/json'},
           )));
 
-      expect(find.text('no hay una talla adecuada'), findsOneWidget);
+      expect(find.text('No hay una talla adecuada.'), findsOneWidget);
       expect(find.text('Pedido sin registrar'), findsOneWidget);
       expect(find.text('Registrar pedido'), findsOneWidget);
+    });
+  });
+
+  group('comprobante después de registrar', () {
+    Future<void> mostrarComprobante(WidgetTester tester, Pedido pedido) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(home: PantallaPedidoRegistrado(pedido: pedido)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('muestra el folio y un resumen corto, sin repetir la recomendación', (tester) async {
+      await mostrarComprobante(tester, pedido(corregida: true));
+      expect(find.text('Folio: 5AA4AC92'), findsOneWidget);
+      expect(find.text('Suéter · Primaria'), findsOneWidget);
+      expect(find.text('14 (elegida por las reglas)'), findsOneWidget);
+      expect(find.text('Árbol de decisión'), findsOneWidget);
+      expect(find.text('Ranking de tallas'), findsNothing);
+      expect(find.text('Ir al inicio'), findsOneWidget);
+    });
+
+    testWidgets('«Cómo se decidió» abre la recomendación completa del pedido', (tester) async {
+      await mostrarComprobante(tester, pedido(corregida: true));
+      await tester.tap(find.text('Cómo se decidió'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PantallaResultado), findsOneWidget);
+      expect(find.text('Las reglas corrigieron al modelo'), findsOneWidget);
     });
   });
 }

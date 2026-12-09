@@ -29,6 +29,7 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
   String _genero = 'nino';
   String _ajuste = 'normal';
   bool _crecimiento = false;
+  String _modelo = 'arbol';
   bool _enviando = false;
   String? _error;
 
@@ -66,6 +67,7 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
       genero: _genero,
       ajuste: _ajuste,
       crecimiento: _crecimiento,
+      modelo: _modelo,
     );
     try {
       final recomendacion = await pedirRecomendacion(alumno);
@@ -92,8 +94,7 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
         onChanged: () {
           if (_error != null) setState(() => _error = null);
         },
-        // SingleChildScrollView (y no ListView) para que se validen todos los campos,
-        // aunque alguno haya quedado fuera de la pantalla.
+        // Con SingleChildScrollView se validan también los campos fuera de pantalla.
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(12),
           child: AnchoMaximo(
@@ -147,6 +148,18 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
                     ),
                   ],
                 ),
+                Seccion(
+                  titulo: 'Modelo de IA',
+                  icono: Icons.psychology_outlined,
+                  children: [
+                    _opciones(modelosIA, _modelo, (valor) => _modelo = valor),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Las reglas de la tienda son las mismas con los tres. '
+                      'El árbol es el predeterminado porque fue el más exacto.',
+                    ),
+                  ],
+                ),
                 if (_error != null) _aviso(_error!),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -168,7 +181,7 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
     );
   }
 
-  // Explica por qué no hubo recomendación y deja salir sin dar varios pasos atrás.
+  // Aviso de error con botones para regresar.
   Widget _aviso(String mensaje) {
     final colores = Theme.of(context).colorScheme;
     return Card(
@@ -183,7 +196,7 @@ class _PantallaFormularioAlumnoState extends State<PantallaFormularioAlumno> {
               children: [
                 Icon(Icons.error_outline, color: colores.error),
                 const SizedBox(width: 10),
-                Expanded(child: Text('${mensaje[0].toUpperCase()}${mensaje.substring(1)}')),
+                Expanded(child: Text(mensaje)),
               ],
             ),
             const SizedBox(height: 10),

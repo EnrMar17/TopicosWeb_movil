@@ -1,38 +1,15 @@
-"""Genera un dataset sintético de alumnos con la talla de uniforme recomendada.
-
-Cada fila es un alumno que va a comprar uniforme. La etiqueta (talla_recomendada)
-se calcula con una lógica que imita cómo se elige una talla en la tienda:
-
-  1. Se parte de la talla que corresponde a la estatura (tabla de tallas).
-  2. Se sube de talla si el alumno está por encima del peso esperado para su edad.
-  3. Se sube una talla si prefiere el uniforme holgado, o si se compra con
-     espacio para que crezca (solo niños de 14 años o menos).
-  4. Se baja una talla si prefiere ajustado y no tiene sobrepeso.
-  5. La talla final debe existir en el catálogo del nivel escolar.
-  6. Se agrega un poco de ruido: dos vendedores no siempre aconsejan igual.
-
-Uso (desde la carpeta del proyecto):
-    python entrenamiento/generar_dataset.py
-    python entrenamiento/generar_dataset.py --filas 20000 --semilla 7
-"""
-
 import argparse
 import csv
 import random
+import sys
 from pathlib import Path
 
-TALLAS = ("4", "6", "8", "10", "12", "14", "16", "CH", "M", "G")
+# Las tallas y las que se fabrican por nivel salen de las reglas del servidor, para no tener dos copias.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+from uniformes.reglas import TALLAS, TALLAS_POR_NIVEL  # noqa: E402
 
 # Estatura (cm) por debajo de la cual aplica cada talla.
 LIMITE_ESTATURA = (110, 121, 131, 141, 150, 158, 165, 172, 180, float("inf"))
-
-# Tallas que se venden en el uniforme de cada nivel.
-TALLAS_POR_NIVEL = {
-    "preescolar": ("4", "6", "8"),
-    "primaria": ("6", "8", "10", "12", "14"),
-    "secundaria": ("10", "12", "14", "16", "CH", "M"),
-    "preparatoria": ("14", "16", "CH", "M", "G"),
-}
 
 NIVELES = (("preescolar", 0.12), ("primaria", 0.46), ("secundaria", 0.24), ("preparatoria", 0.18))
 RANGO_EDAD = {"preescolar": (3, 6), "primaria": (6, 12), "secundaria": (12, 15), "preparatoria": (15, 18)}
@@ -108,7 +85,6 @@ def talla_por_estatura(estatura):
 
 
 def ajustar_a_nivel(indice, nivel):
-    """Lleva el índice a la talla permitida más cercana del nivel."""
     permitidas = [TALLAS.index(t) for t in TALLAS_POR_NIVEL[nivel]]
     return min(permitidas, key=lambda i: (abs(i - indice), i))
 
@@ -145,7 +121,7 @@ def recomendar(a, rng, ruido_etiqueta):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="Genera el dataset sintético de alumnos y tallas.")
     parser.add_argument("--filas", type=int, default=10000)
     parser.add_argument("--semilla", type=int, default=42)
     parser.add_argument("--ruido", type=float, default=0.04,

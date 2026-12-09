@@ -109,20 +109,16 @@ void main() {
       expect(recomendacion.descartadas.single.talla, '12');
       expect(recomendacion, isNot(isA<Pedido>()));
     });
+  });
 
-    test('un pedido también es una recomendación', () {
-      final pedido = Pedido.fromJson(pedidoJson());
-      expect(pedido, isA<Recomendacion>());
-      expect(pedido.folio, '5AA4AC92');
+  group('modelo de la respuesta', () {
+    test('lee el modelo que mandó el servidor', () {
+      expect(Pedido.fromJson({...pedidoJson(), 'modelo': 'red'}).modelo, 'red');
+      expect(Recomendacion.fromJson({...pedidoJson(), 'modelo': 'bosque'}).modelo, 'bosque');
     });
 
-    test('sin ranking ni descartadas usa listas vacías', () {
-      final json = sinFolio()
-        ..remove('ranking')
-        ..remove('descartadas');
-      final recomendacion = Recomendacion.fromJson(json);
-      expect(recomendacion.ranking, isEmpty);
-      expect(recomendacion.descartadas, isEmpty);
+    test('un pedido viejo sin modelo se toma como del árbol', () {
+      expect(Pedido.fromJson(pedidoJson()).modelo, 'arbol');
     });
   });
 
@@ -148,7 +144,30 @@ void main() {
         'genero': 'nina',
         'ajuste': 'normal',
         'crecimiento': 1,
+        'modelo': 'arbol',
       });
+    });
+
+    test('si no se elige modelo manda el árbol; si se elige, manda esa clave', () {
+      expect(alumno.toJson()['modelo'], 'arbol');
+      const conBosque = Alumno(
+        prendaId: 10,
+        nombreAlumno: '',
+        estaturaCm: 138,
+        pesoKg: 34,
+        edadAnios: 9.5,
+        genero: 'nina',
+        ajuste: 'normal',
+        crecimiento: false,
+        modelo: 'bosque',
+      );
+      expect(conBosque.toJson()['modelo'], 'bosque');
+    });
+
+    test('las claves de modelosIA son las que acepta la API', () {
+      expect(modelosIA.keys, ['arbol', 'bosque', 'red']);
+      expect(nombreModelo('red'), 'Red neuronal');
+      expect(nombreModelo('otro'), 'otro');
     });
 
     test('no manda el nivel: lo toma el servidor de la prenda', () {

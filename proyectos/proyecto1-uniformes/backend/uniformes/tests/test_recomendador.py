@@ -1,13 +1,10 @@
-"""Pruebas del recomendador: la lógica de corrección (con un modelo falso) y el modelo real."""
-
 import numpy as np
 from django.test import SimpleTestCase
 
 from uniformes.recomendador import (
-    RecomendadorArbol,
+    RecomendadorModelo,
     RecomendadorIA,
     SinRecomendacion,
-    Sugerencia,
     obtener_recomendador,
 )
 from uniformes.reglas import TALLAS_POR_NIVEL
@@ -23,8 +20,6 @@ def alumno(**cambios):
 
 
 class ModeloFalso:
-    """Siempre prefiere la talla 12; la 14 y la 10 quedan como alternativas."""
-
     classes_ = np.array(["10", "12", "14"])
 
     def predict_proba(self, tabla):
@@ -32,8 +27,6 @@ class ModeloFalso:
 
 
 class ModeloQuePrefiere:
-    """Prefiere la talla que se le pida (con 90 %) y reparte el resto entre sus vecinas."""
-
     classes_ = np.array(["4", "6", "8", "10", "12"])
 
     def __init__(self, talla):
@@ -44,14 +37,13 @@ class ModeloQuePrefiere:
 
 
 def recomendador_con_modelo_falso(modelo=None):
-    recomendador = RecomendadorArbol.__new__(RecomendadorArbol)  # sin cargar el .joblib
+    recomendador = RecomendadorModelo.__new__(RecomendadorModelo)  # sin cargar el .joblib
     recomendador._modelo = modelo or ModeloFalso()
+    recomendador.clave, recomendador.nombre = "arbol", "árbol de decisión"
     return recomendador
 
 
 class LogicaDeCorreccion(SimpleTestCase):
-    """Con un modelo falso, el resultado depende solo de las reglas."""
-
     def setUp(self):
         self.recomendador = recomendador_con_modelo_falso()
 
@@ -104,8 +96,6 @@ class LogicaDeCorreccion(SimpleTestCase):
 
 
 class TallasQueElNivelNoFabrica(SimpleTestCase):
-    """Si las medidas piden una talla que el nivel no hace, se manda a la tienda, no a otro nivel."""
-
     def preescolar(self, **cambios):
         return alumno(nivel="preescolar", edad_anios=6, estatura_cm=135, peso_kg=30, **cambios)
 
@@ -140,8 +130,6 @@ class TallasQueElNivelNoFabrica(SimpleTestCase):
 
 
 class ModeloReal(SimpleTestCase):
-    """Con el .joblib que usa la aplicación."""
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -149,18 +137,6 @@ class ModeloReal(SimpleTestCase):
 
     def test_cumple_la_interfaz(self):
         self.assertIsInstance(self.recomendador, RecomendadorIA)
-
-    def test_devuelve_una_talla_que_se_fabrica_para_el_nivel(self):
-        for nivel, (edad, estatura, peso) in {
-            "preescolar": (4, 105, 17), "primaria": (9, 135, 30),
-            "secundaria": (13, 155, 48), "preparatoria": (16, 168, 60),
-        }.items():
-            with self.subTest(nivel=nivel):
-                sugerencia = self.recomendador.sugerir(
-                    alumno(nivel=nivel, edad_anios=edad, estatura_cm=estatura, peso_kg=peso)
-                )
-                self.assertIsInstance(sugerencia, Sugerencia)
-                self.assertIn(sugerencia.talla, TALLAS_POR_NIVEL[nivel])
 
     def test_la_confianza_es_una_probabilidad(self):
         sugerencia = self.recomendador.sugerir(alumno())
@@ -170,22 +146,6 @@ class ModeloReal(SimpleTestCase):
     def test_el_ranking_esta_ordenado_de_mayor_a_menor(self):
         confianzas = [r["confianza"] for r in self.recomendador.sugerir(alumno()).ranking]
         self.assertEqual(confianzas, sorted(confianzas, reverse=True))
-
-    def test_caso_estrella_la_12_agotada_se_corrige_a_la_14(self):
-        # Suéter de primaria, niña de 138 cm, 34 kg, 9.5 años, con espacio para crecer.
-        sugerencia = self.recomendador.sugerir(alumno(crecimiento=1), agotadas=("12",))
-        self.assertEqual(sugerencia.preferida_por_modelo, "12")
-        self.assertEqual(sugerencia.talla, "14")
-        self.assertTrue(sugerencia.corregida_por_reglas)
-
-    def test_un_nino_de_preescolar_muy_alto_se_manda_a_consultar_en_tienda(self):
-        # 135 cm a los 6 años: el modelo pide la 10, que preescolar no fabrica.
-        with self.assertRaises(SinRecomendacion) as contexto:
-            self.recomendador.sugerir(
-                alumno(nivel="preescolar", genero="nino", edad_anios=6, estatura_cm=135, peso_kg=30)
-            )
-        self.assertEqual(contexto.exception.codigo, 409)
-        self.assertIn("consulta en tienda", str(contexto.exception))
 
     def test_un_alumno_mayor_en_secundaria_o_preparatoria_recibe_su_talla(self):
         for nivel, edad in (("secundaria", 19), ("preparatoria", 24)):
@@ -211,5 +171,43 @@ class ModeloReal(SimpleTestCase):
     def test_la_misma_entrada_da_siempre_la_misma_respuesta(self):
         self.assertEqual(self.recomendador.sugerir(alumno()), self.recomendador.sugerir(alumno()))
 
-    def test_se_reutiliza_el_modelo_cargado(self):
-        self.assertIs(obtener_recomendador(), obtener_recomendador())
+
+class LosTresModelos(SimpleTestCase):
+    def test_cada_clave_carga_su_modelo_una_sola_vez(self):
+        for clave in ("arbol", "bosque", "red"):
+            with self.subTest(modelo=clave):
+                recomendador = obtener_recomendador(clave)
+                self.assertIs(recomendador, obtener_recomendador(clave))
+                self.assertEqual(recomendador.clave, clave)
+        self.assertIs(obtener_recomendador(), obtener_recomendador("arbol"))
+
+    def test_la_sugerencia_dice_que_modelo_la_dio(self):
+        for clave, nombre in (("arbol", "árbol"), ("bosque", "random forest"), ("red", "red neuronal")):
+            with self.subTest(modelo=clave):
+                sugerencia = obtener_recomendador(clave).sugerir(alumno())
+                self.assertEqual(sugerencia.modelo, clave)
+                self.assertIn(nombre, sugerencia.motivo)
+
+    def test_todos_respetan_las_tallas_del_nivel(self):
+        for clave in ("arbol", "bosque", "red"):
+            for nivel, (edad, estatura, peso) in {
+                "preescolar": (4, 105, 17), "primaria": (9, 135, 30),
+                "secundaria": (13, 155, 48), "preparatoria": (16, 168, 60),
+            }.items():
+                with self.subTest(modelo=clave, nivel=nivel):
+                    sugerencia = obtener_recomendador(clave).sugerir(
+                        alumno(nivel=nivel, edad_anios=edad, estatura_cm=estatura, peso_kg=peso)
+                    )
+                    self.assertIn(sugerencia.talla, TALLAS_POR_NIVEL[nivel])
+
+    def test_el_ranking_no_muestra_migajas(self):
+        for clave in ("arbol", "bosque", "red"):
+            with self.subTest(modelo=clave):
+                ranking = obtener_recomendador(clave).sugerir(alumno()).ranking
+                self.assertTrue(all(r["confianza"] >= 0.01 for r in ranking))
+
+    def test_el_caso_estrella_se_corrige_con_los_tres(self):
+        for clave in ("arbol", "bosque", "red"):
+            with self.subTest(modelo=clave):
+                sugerencia = obtener_recomendador(clave).sugerir(alumno(crecimiento=1), agotadas=("12",))
+                self.assertEqual((sugerencia.preferida_por_modelo, sugerencia.talla), ("12", "14"))

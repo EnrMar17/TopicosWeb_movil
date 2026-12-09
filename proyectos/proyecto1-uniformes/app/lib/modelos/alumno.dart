@@ -1,4 +1,9 @@
-// Los datos que el formulario manda al servidor. El nivel no va: lo toma el servidor de la prenda.
+// Modelos que acepta el servidor (clave -> nombre).
+const modelosIA = {'arbol': 'Árbol de decisión', 'bosque': 'Random Forest', 'red': 'Red neuronal'};
+
+String nombreModelo(String clave) => modelosIA[clave] ?? clave;
+
+// Datos que el formulario manda al servidor (el nivel lo toma de la prenda).
 class Alumno {
   final int prendaId;
   final String nombreAlumno;
@@ -8,6 +13,7 @@ class Alumno {
   final String genero;
   final String ajuste;
   final bool crecimiento;
+  final String modelo;
 
   const Alumno({
     required this.prendaId,
@@ -18,6 +24,7 @@ class Alumno {
     required this.genero,
     required this.ajuste,
     required this.crecimiento,
+    this.modelo = 'arbol',
   });
 
   Map<String, dynamic> toJson() => {
@@ -29,5 +36,6 @@ class Alumno {
     'genero': genero,
     'ajuste': ajuste,
     'crecimiento': crecimiento ? 1 : 0,
+    'modelo': modelo,
   };
 }

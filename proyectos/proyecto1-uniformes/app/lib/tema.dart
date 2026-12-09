@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'widgets/comunes.dart';
 
-// Azul marino de uniforme con un acento ámbar. Un solo lugar para el estilo de toda la app.
+// Colores y estilos de la app.
 ThemeData temaUniformes() {
   const azul = azulUniforme;
   final colores = ColorScheme.fromSeed(seedColor: azul).copyWith(
@@ -15,7 +15,7 @@ ThemeData temaUniformes() {
 
   return ThemeData(
     useMaterial3: true,
-    // Las pantallas entran deslizándose y desvaneciéndose, igual en todas las plataformas.
+    // Misma transición en todas las plataformas.
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {
         for (final plataforma in TargetPlatform.values)

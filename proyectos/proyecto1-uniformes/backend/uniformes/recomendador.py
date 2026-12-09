@@ -1,5 +1,3 @@
-"""Recomendador de talla: modelo + reglas del negocio."""
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -10,7 +8,15 @@ import pandas as pd
 
 from .reglas import TALLAS, alternativas, orientacion_fuera_de_nivel, razon_descarte, razon_rechazo
 
-RUTA_MODELO = Path(__file__).resolve().parent / "modelo" / "modelo_tallas.joblib"
+CARPETA_MODELOS = Path(__file__).resolve().parent / "modelo"
+
+# clave -> (nombre, archivo .joblib)
+MODELOS = {
+    "arbol": ("árbol de decisión", "modelo_tallas.joblib"),
+    "bosque": ("random forest", "modelo_bosque.joblib"),
+    "red": ("red neuronal", "modelo_red.joblib"),
+}
+MODELO_PREDETERMINADO = "arbol"
 
 CAMPOS_NUMERICOS = ["estatura_cm", "peso_kg", "edad_anios", "crecimiento"]
 CAMPOS_TEXTO = ["genero", "nivel", "ajuste"]
@@ -18,8 +24,6 @@ CAMPOS = CAMPOS_NUMERICOS + CAMPOS_TEXTO
 
 
 class SinRecomendacion(Exception):
-    """Las reglas no permiten recomendar. `codigo` es el estado HTTP que le corresponde."""
-
     def __init__(self, mensaje, codigo):
         super().__init__(mensaje)
         self.codigo = codigo
@@ -27,13 +31,12 @@ class SinRecomendacion(Exception):
 
 @dataclass(frozen=True)
 class Sugerencia:
-    """Lo único que la plataforma entiende del recomendador."""
-
     talla: str
     confianza: float
     preferida_por_modelo: str
     corregida_por_reglas: bool
     motivo: str
+    modelo: str = MODELO_PREDETERMINADO
     ranking: list = field(default_factory=list)
     descartadas: list = field(default_factory=list)
 
@@ -44,11 +47,11 @@ class RecomendadorIA(ABC):
         pass
 
 
-class RecomendadorArbol(RecomendadorIA):
-    """El modelo responde probabilidades; la plataforma solo entiende Sugerencia."""
-
-    def __init__(self, ruta=RUTA_MODELO):
-        self._modelo = joblib.load(ruta)
+class RecomendadorModelo(RecomendadorIA):
+    def __init__(self, clave=MODELO_PREDETERMINADO):
+        self.clave = clave
+        self.nombre, archivo = MODELOS[clave]
+        self._modelo = joblib.load(CARPETA_MODELOS / archivo)
 
     def sugerir(self, alumno, agotadas=()):
         rechazo = razon_rechazo(alumno)
@@ -59,18 +62,19 @@ class RecomendadorArbol(RecomendadorIA):
         probabilidades = self._modelo.predict_proba(datos)[0]
         confianzas = {str(t): float(p) for t, p in zip(self._modelo.classes_, probabilidades)}
         ranking = sorted(confianzas.items(), key=lambda par: -par[1])
-        # Solo se muestran las tallas con probabilidad real (el árbol da 0 a casi todas).
-        ranking_visible = [{"talla": t, "confianza": round(p, 4)} for t, p in ranking if p > 0]
+        # Solo las tallas con al menos 1 %.
+        ranking_visible = [{"talla": t, "confianza": round(p, 4)} for t, p in ranking if p >= 0.01]
         preferida, confianza_preferida = ranking[0]
 
         razon = razon_descarte(preferida, alumno, agotadas)
         if razon is None:
             return Sugerencia(
                 talla=preferida,
-                confianza=confianza_preferida,
+                confianza=round(confianza_preferida, 4),
                 preferida_por_modelo=preferida,
                 corregida_por_reglas=False,
-                motivo=f"árbol de decisión, confianza {confianza_preferida:.0%}",
+                motivo=f"{self.nombre}, confianza {confianza_preferida:.0%}",
+                modelo=self.clave,
                 ranking=ranking_visible,
             )
 
@@ -81,13 +85,14 @@ class RecomendadorArbol(RecomendadorIA):
                 direccion = "arriba" if TALLAS.index(talla) > TALLAS.index(preferida) else "abajo"
                 return Sugerencia(
                     talla=talla,
-                    confianza=confianzas.get(talla, 0.0),
+                    confianza=round(confianzas.get(talla, 0.0), 4),
                     preferida_por_modelo=preferida,
                     corregida_por_reglas=True,
                     motivo=(
                         f"el modelo prefería la talla {preferida} ({confianza_preferida:.0%}), pero {razon}; "
                         f"las reglas de la tienda eligieron la {talla}, una talla {direccion}"
                     ),
+                    modelo=self.clave,
                     ranking=ranking_visible,
                     descartadas=descartadas,
                 )
@@ -103,6 +108,10 @@ class RecomendadorArbol(RecomendadorIA):
         raise SinRecomendacion(f"no hay una talla adecuada: {orientacion}", 409)
 
 
-@lru_cache(maxsize=1)
-def obtener_recomendador() -> RecomendadorIA:
-    return RecomendadorArbol()
+@lru_cache(maxsize=None)
+def _cargar(clave) -> RecomendadorIA:
+    return RecomendadorModelo(clave)
+
+
+def obtener_recomendador(clave=MODELO_PREDETERMINADO) -> RecomendadorIA:
+    return _cargar(clave)

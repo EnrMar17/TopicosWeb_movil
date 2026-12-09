@@ -32,9 +32,11 @@ List<Descartada> _descartadas(Map<String, dynamic> json) => (json['descartadas']
     .map((item) => Descartada.fromJson(item as Map<String, dynamic>))
     .toList();
 
-// Lo que el servidor calcula con el modelo y las reglas. Todavía no es un pedido: no tiene folio.
+// Respuesta de recomendar/, todavía sin folio.
 class Recomendacion {
   final Prenda prenda;
+  // arbol, bosque o red.
+  final String modelo;
   final String talla;
   final double confianza;
   final String preferidaPorModelo;
@@ -45,6 +47,7 @@ class Recomendacion {
 
   const Recomendacion({
     required this.prenda,
+    this.modelo = 'arbol',
     required this.talla,
     required this.confianza,
     required this.preferidaPorModelo,
@@ -56,6 +59,7 @@ class Recomendacion {
 
   factory Recomendacion.fromJson(Map<String, dynamic> json) => Recomendacion(
     prenda: Prenda.fromJson(json['prenda'] as Map<String, dynamic>),
+    modelo: json['modelo'] as String? ?? 'arbol',
     talla: json['talla'] as String,
     confianza: (json['confianza'] as num).toDouble(),
     preferidaPorModelo: json['preferida_por_modelo'] as String,
@@ -66,7 +70,7 @@ class Recomendacion {
   );
 }
 
-// Una recomendación que ya se registró: además trae el folio.
+// Recomendación ya registrada, con folio.
 class Pedido extends Recomendacion {
   final String folio;
   final String estado;
@@ -77,6 +81,7 @@ class Pedido extends Recomendacion {
     required this.estado,
     required this.nombreAlumno,
     required super.prenda,
+    super.modelo,
     required super.talla,
     required super.confianza,
     required super.preferidaPorModelo,
@@ -91,6 +96,7 @@ class Pedido extends Recomendacion {
     estado: json['estado'] as String,
     nombreAlumno: json['nombre_alumno'] as String? ?? '',
     prenda: Prenda.fromJson(json['prenda'] as Map<String, dynamic>),
+    modelo: json['modelo'] as String? ?? 'arbol',
     talla: json['talla'] as String,
     confianza: (json['confianza'] as num).toDouble(),
     preferidaPorModelo: json['preferida_por_modelo'] as String,

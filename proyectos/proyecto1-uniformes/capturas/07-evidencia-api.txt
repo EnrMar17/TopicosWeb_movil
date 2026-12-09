@@ -1,4 +1,25 @@
-=== CASO 1 · ENTRADA (suéter primaria, talla 12 agotada)
+=== MODELOS (GET /uniformes/modelos/): 200, el campo opcional `modelo` acepta estas claves
+{
+  "modelos": [
+    {
+      "clave": "arbol",
+      "nombre": "árbol de decisión",
+      "predeterminado": true
+    },
+    {
+      "clave": "bosque",
+      "nombre": "random forest",
+      "predeterminado": false
+    },
+    {
+      "clave": "red",
+      "nombre": "red neuronal",
+      "predeterminado": false
+    }
+  ]
+}
+
+=== CASO 1 · ENTRADA (suéter primaria, talla 12 agotada; sin `modelo`, se usa el árbol)
 {
   "prenda_id": 10,
   "nombre_alumno": "Alumna de prueba",
@@ -28,6 +49,7 @@
     "ajuste": "normal",
     "crecimiento": true
   },
+  "modelo": "arbol",
   "talla": "14",
   "confianza": 0.0,
   "preferida_por_modelo": "12",
@@ -52,11 +74,8 @@
   ]
 }
 
-=== CASO 1 · PEDIDO REGISTRADO DESDE LA APP, consulta por folio B3AD3E6E (GET /uniformes/pedidos/B3AD3E6E/)
+=== CASO 1 · RECOMENDAR CON "modelo": "bosque": 200, el Random Forest también prefiere la 12 y las reglas dan la 14
 {
-  "folio": "B3AD3E6E",
-  "estado": "registrado",
-  "creado_en": "2026-12-02T04:49:03.199155+00:00",
   "prenda": {
     "id": 10,
     "nombre": "Suéter",
@@ -64,7 +83,6 @@
     "nivel": "primaria",
     "precio_mxn": 270.0
   },
-  "nombre_alumno": "Alumna de prueba",
   "alumno": {
     "estatura_cm": 138.0,
     "peso_kg": 34.0,
@@ -74,6 +92,58 @@
     "ajuste": "normal",
     "crecimiento": true
   },
+  "modelo": "bosque",
+  "talla": "14",
+  "confianza": 0.01,
+  "preferida_por_modelo": "12",
+  "corregida_por_reglas": true,
+  "motivo": "el modelo prefería la talla 12 (92%), pero la talla 12 está agotada; las reglas de la tienda eligieron la 14, una talla arriba",
+  "ranking": [
+    {
+      "talla": "12",
+      "confianza": 0.92
+    },
+    {
+      "talla": "10",
+      "confianza": 0.07
+    },
+    {
+      "talla": "14",
+      "confianza": 0.01
+    }
+  ],
+  "descartadas": [
+    {
+      "talla": "12",
+      "confianza": 0.92,
+      "razon": "la talla 12 está agotada"
+    }
+  ]
+}
+
+=== CASO 1 · PEDIDO REGISTRADO DESDE LA APP, consulta por folio E4B19AD1 (GET /uniformes/pedidos/E4B19AD1/)
+{
+  "folio": "E4B19AD1",
+  "estado": "registrado",
+  "creado_en": "2026-12-08T22:27:21.216048+00:00",
+  "prenda": {
+    "id": 10,
+    "nombre": "Suéter",
+    "descripcion": "Suéter azul marino con escudo.",
+    "nivel": "primaria",
+    "precio_mxn": 270.0
+  },
+  "nombre_alumno": "Ana",
+  "alumno": {
+    "estatura_cm": 138.0,
+    "peso_kg": 34.0,
+    "edad_anios": 9.5,
+    "genero": "nina",
+    "nivel": "primaria",
+    "ajuste": "normal",
+    "crecimiento": true
+  },
+  "modelo": "arbol",
   "talla": "14",
   "confianza": 0.0,
   "preferida_por_modelo": "12",
@@ -128,8 +198,9 @@
     "ajuste": "normal",
     "crecimiento": false
   },
+  "modelo": "arbol",
   "talla": "14",
-  "confianza": 0.9531914893617022,
+  "confianza": 0.9532,
   "preferida_por_modelo": "14",
   "corregida_por_reglas": false,
   "motivo": "árbol de decisión, confianza 95%",
@@ -152,9 +223,9 @@
 
 === CASO 2 · REGISTRAR (POST /uniformes/pedidos/): 201, con folio
 {
-  "folio": "FFE695A4",
+  "folio": "6AAA095A",
   "estado": "registrado",
-  "creado_en": "2026-12-02T04:50:09.083108+00:00",
+  "creado_en": "2026-12-08T21:48:48.726228+00:00",
   "prenda": {
     "id": 3,
     "nombre": "Playera polo",
@@ -172,8 +243,9 @@
     "ajuste": "normal",
     "crecimiento": false
   },
+  "modelo": "arbol",
   "talla": "14",
-  "confianza": 0.9531914893617022,
+  "confianza": 0.9532,
   "preferida_por_modelo": "14",
   "corregida_por_reglas": false,
   "motivo": "árbol de decisión, confianza 95%",
@@ -196,5 +268,10 @@
 
 === CASO 3 · edad 4 en primaria: recomendar 422 y pedidos 422 (no se registra)
 {
-  "error": "la edad 4 no corresponde a primaria (de 5 a 13 años); revisa la edad o elige la prenda de otro nivel"
+  "error": "la edad 4 no corresponde a primaria (de 5 a 14 años); revisa la edad o elige la prenda de otro nivel"
+}
+
+=== CASO 4 · "modelo": "svm" (no existe): 400 antes de consultar cualquier modelo
+{
+  "error": "modelo debe ser uno de: arbol, bosque, red"
 }

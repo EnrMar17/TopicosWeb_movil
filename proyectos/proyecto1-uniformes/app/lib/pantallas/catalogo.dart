@@ -19,7 +19,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
   List<Prenda> _prendas = [];
   // Vacío significa "todos los niveles".
   String _nivel = '';
-  // Número de la última búsqueda: una respuesta atrasada no debe pisar a la nueva.
+  // Para ignorar respuestas de búsquedas anteriores.
   int _consulta = 0;
   bool _cargando = true;
   String? _error;

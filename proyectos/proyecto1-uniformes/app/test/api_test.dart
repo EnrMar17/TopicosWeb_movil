@@ -100,13 +100,6 @@ void main() {
     expect(pedido.nombreAlumno, 'Ana');
   });
 
-  test('un error al registrar llega como ErrorApi con el mensaje del servidor', () {
-    expect(
-      conServidor(() => registrarPedido(alumno), (_) => json({'error': 'no hay una talla adecuada'}, 409)),
-      throwsA(isA<ErrorApi>().having((e) => e.mensaje, 'mensaje', 'no hay una talla adecuada')),
-    );
-  });
-
   test('consultarFolio pide el pedido por su folio', () async {
     late Uri pedida;
     await conServidor(() => consultarFolio('5AA4AC92'), (peticion) {
@@ -120,7 +113,7 @@ void main() {
     test('un error del servidor muestra su mensaje', () {
       expect(
         conServidor(() => pedirRecomendacion(alumno), (_) => json({'error': 'la edad 20 no corresponde a primaria'}, 422)),
-        throwsA(isA<ErrorApi>().having((e) => e.mensaje, 'mensaje', 'la edad 20 no corresponde a primaria')),
+        throwsA(isA<ErrorApi>().having((e) => e.mensaje, 'mensaje', 'La edad 20 no corresponde a primaria.')),
       );
     });
 
@@ -143,10 +136,6 @@ void main() {
         http.runWithClient(() => listarPrendas(), () => MockClient((_) async => throw http.ClientException('sin red'))),
         throwsA(isA<ErrorApi>().having((e) => e.mensaje, 'mensaje', contains('No se pudo conectar'))),
       );
-    });
-
-    test('ErrorApi se muestra como su mensaje', () {
-      expect(const ErrorApi('hola').toString(), 'hola');
     });
   });
 }

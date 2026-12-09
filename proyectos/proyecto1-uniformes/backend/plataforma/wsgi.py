@@ -15,10 +15,10 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'plataforma.settings')
 
 application = get_wsgi_application()
 
-# Los modelos se cargan al arrancar el servidor, para que la primera petición no tenga que esperar.
+# El árbol (el modelo predeterminado) se carga al arrancar, para que la primera petición no espere.
 from uniformes.recomendador import obtener_recomendador  # noqa: E402
 
 try:
     obtener_recomendador()
 except FileNotFoundError:
-    pass  # falta entrenar: la API lo informa cuando se le pide
+    pass  # falta entrenar; se notará en la primera petición que lo use

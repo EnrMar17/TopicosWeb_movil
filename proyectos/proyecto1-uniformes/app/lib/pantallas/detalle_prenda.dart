@@ -9,7 +9,7 @@ import 'formulario_alumno.dart';
 
 class PantallaDetallePrenda extends StatefulWidget {
   final int prendaId;
-  // Lo que ya se conoce desde el catálogo: se muestra mientras llegan las existencias.
+  // Datos del catálogo; se muestran mientras cargan las existencias.
   final Prenda? inicial;
 
   const PantallaDetallePrenda({super.key, required this.prendaId, this.inicial});

@@ -1,9 +1,3 @@
-"""CORS mínimo para desarrollo: Flutter web (otro puerto) llama a esta API.
-
-Solo acepta orígenes locales (localhost / 127.0.0.1, cualquier puerto). No abre la API a
-cualquier origen.
-"""
-
 import re
 
 from django.http import HttpResponse

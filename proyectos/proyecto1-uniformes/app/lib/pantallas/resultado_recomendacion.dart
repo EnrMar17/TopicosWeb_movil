@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../modelos/alumno.dart';
 import '../modelos/pedido.dart';
@@ -7,12 +6,12 @@ import '../servicios/api_uniformes.dart';
 import '../widgets/comunes.dart';
 import '../widgets/navegacion.dart';
 import '../widgets/ranking.dart';
+import 'pedido_registrado.dart';
 
-// Muestra lo que el servidor ya resolvió: la app no recalcula nada.
-// Si `resultado` es una recomendación (sin folio) ofrece registrarla; si es un pedido, muestra su folio.
+// Si es una recomendación ofrece registrarla; si es un pedido muestra su folio.
 class PantallaResultado extends StatefulWidget {
   final Recomendacion resultado;
-  // Los datos del formulario: hacen falta para registrar la recomendación.
+  // Datos del formulario, para poder registrar.
   final Alumno? alumno;
 
   const PantallaResultado({super.key, required this.resultado, this.alumno});
@@ -35,7 +34,7 @@ class _PantallaResultadoState extends State<PantallaResultado> {
     try {
       final pedido = await registrarPedido(alumno);
       if (!mounted) return;
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PantallaResultado(resultado: pedido)));
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PantallaPedidoRegistrado(pedido: pedido)));
     } on ErrorApi catch (error) {
       if (!mounted) return;
       setState(() {
@@ -55,7 +54,10 @@ class _PantallaResultadoState extends State<PantallaResultado> {
         : '${resultado.motivo[0].toUpperCase()}${resultado.motivo.substring(1)}.';
     final registrado = resultado is Pedido;
     return Scaffold(
-      appBar: AppBar(title: const Text('Recomendación'), actions: const [BotonInicio()]),
+      appBar: AppBar(
+        title: Text(registrado ? 'Detalle del pedido' : 'Recomendación'),
+        actions: const [BotonInicio()],
+      ),
       body: AnchoMaximo(
         child: ListView(
           padding: const EdgeInsets.all(12),
@@ -158,6 +160,8 @@ class _TallaDestacada extends StatelessWidget {
                   ? 'Talla elegida por las reglas de la tienda'
                   : 'Confianza del modelo en esta talla: ${porcentaje(pedido.confianza)}',
             ),
+            const SizedBox(height: 4),
+            Text('Modelo: ${nombreModelo(pedido.modelo)}', style: const TextStyle(fontSize: 13)),
           ],
         ),
       ),
@@ -165,7 +169,7 @@ class _TallaDestacada extends StatelessWidget {
   }
 }
 
-// Todavía no hay folio: la talla se ve, pero el pedido no existe hasta que se registre.
+// Aviso de que el pedido aún no se registra.
 class _SinRegistrar extends StatelessWidget {
   final String? error;
 
@@ -193,35 +197,14 @@ class _Folio extends StatelessWidget {
 
   const _Folio(this.pedido);
 
-  Future<void> _copiar(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: pedido.folio));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Folio copiado')));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
     return Seccion(
       titulo: 'Pedido registrado',
       icono: Icons.receipt_long,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: SelectableText(
-                'Folio: ${pedido.folio}',
-                style: tema.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Copiar folio',
-              icon: const Icon(Icons.copy),
-              onPressed: () => _copiar(context),
-            ),
-          ],
-        ),
+        FolioCopiable(pedido.folio),
+        const SizedBox(height: 8),
         FilaDato('Estado', pedido.estado),
         if (pedido.nombreAlumno.isNotEmpty) FilaDato('Alumno', pedido.nombreAlumno),
       ],

@@ -1,12 +1,9 @@
-"""Acceso a datos: las vistas no hablan con el ORM directamente."""
-
 import unicodedata
 
 from .models import Existencia, Pedido, Prenda
 
 
 def _sin_acentos(texto):
-    """"Suéter" -> "sueter", para comparar sin importar acentos ni mayúsculas."""
     separado = unicodedata.normalize("NFKD", texto.casefold())
     return "".join(c for c in separado if not unicodedata.combining(c))
 
@@ -32,7 +29,6 @@ class RepositorioCatalogo:
         return prenda.existencias.order_by("id")
 
     def tallas_agotadas(self, prenda):
-        """Tallas sin piezas de esta prenda (las que existen en el catálogo con cantidad 0)."""
         return tuple(
             Existencia.objects.filter(prenda=prenda, cantidad=0).values_list("talla", flat=True)
         )

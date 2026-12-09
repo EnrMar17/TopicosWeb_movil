@@ -1,5 +1,3 @@
-"""Pruebas de las reglas del negocio. No usan el modelo ni la base de datos."""
-
 from django.test import SimpleTestCase
 
 from uniformes import reglas
@@ -15,8 +13,6 @@ def alumno(**cambios):
 
 
 class RechazoDeDatos(SimpleTestCase):
-    """Reglas 1 y 2: datos que no tienen sentido."""
-
     def test_datos_validos_no_se_rechazan(self):
         self.assertIsNone(reglas.razon_rechazo(alumno()))
 
@@ -67,8 +63,6 @@ class TallasQueSePuedenVender(SimpleTestCase):
 
 
 class Alternativas(SimpleTestCase):
-    """Reglas 3 y 4: primero una talla arriba; solo se baja si no se pidió holgura."""
-
     def test_sin_holgura_prueba_arriba_y_luego_abajo(self):
         self.assertEqual(reglas.alternativas("12", alumno()), ["14", "10"])
 

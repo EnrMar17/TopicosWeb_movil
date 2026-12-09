@@ -7,8 +7,7 @@ import '../modelos/alumno.dart';
 import '../modelos/pedido.dart';
 import '../modelos/prenda.dart';
 
-// Chrome: 127.0.0.1 (el backend corre en la misma PC).
-// Se cambia al correr: flutter run -d chrome --dart-define=URL_BASE=http://127.0.0.1:8000
+// Se cambia con --dart-define=URL_BASE=...
 const urlBase = String.fromEnvironment('URL_BASE', defaultValue: 'http://127.0.0.1:8000');
 
 const _raiz = '$urlBase/uniformes';
@@ -20,6 +19,12 @@ class ErrorApi implements Exception {
 
   @override
   String toString() => mensaje;
+}
+
+// Los errores del servidor vienen en minúscula y sin punto; así se muestran como oración.
+String _oracion(String texto) {
+  final conMayuscula = '${texto[0].toUpperCase()}${texto.substring(1)}';
+  return RegExp(r'[.?!]$').hasMatch(conMayuscula) ? conMayuscula : '$conMayuscula.';
 }
 
 // Hace la petición, traduce los fallos de red a ErrorApi y devuelve el JSON decodificado.
@@ -41,7 +46,8 @@ Future<Map<String, dynamic>> _enviar(Future<http.Response> peticion) async {
   }
 
   if (respuesta.statusCode >= 400) {
-    throw ErrorApi(datos['error']?.toString() ?? 'Error ${respuesta.statusCode}');
+    final error = datos['error']?.toString() ?? '';
+    throw ErrorApi(error.isEmpty ? 'Error ${respuesta.statusCode}' : _oracion(error));
   }
   return datos;
 }
@@ -60,7 +66,7 @@ Future<Prenda> detallePrenda(int id) async {
   return Prenda.fromJson(datos);
 }
 
-// POST recomendar/: el servidor corre el modelo con las reglas y devuelve la talla. No registra nada.
+// POST recomendar/: calcula la talla sin registrar.
 Future<Recomendacion> pedirRecomendacion(Alumno alumno) async {
   final datos = await _enviar(
     http.post(
@@ -72,7 +78,7 @@ Future<Recomendacion> pedirRecomendacion(Alumno alumno) async {
   return Recomendacion.fromJson(datos);
 }
 
-// POST pedidos/: el servidor vuelve a calcular la talla, registra el pedido y devuelve el folio.
+// POST pedidos/: registra el pedido y devuelve el folio.
 Future<Pedido> registrarPedido(Alumno alumno) async {
   final datos = await _enviar(
     http.post(

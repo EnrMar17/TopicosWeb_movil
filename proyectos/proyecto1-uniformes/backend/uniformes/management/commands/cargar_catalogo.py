@@ -21,7 +21,10 @@ class Command(BaseCommand):
     help = "Carga el catálogo de uniformes y sus existencias de prueba."
 
     def handle(self, *args, **opciones):
-        Prenda.objects.all().delete()
+        # Si ya hay catálogo (por ejemplo, el de db.sqlite3) no se toca: los pedidos dependen de él.
+        if Prenda.objects.exists():
+            self.stdout.write("El catálogo ya está cargado; no se cambió nada.")
+            return
         total = 0
         for nombre, descripcion, precios in PRENDAS:
             for nivel, precio in precios.items():

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../modelos/pedido.dart';
 import 'comunes.dart';
 
-// Todo lo que se dibuja aquí ya viene resuelto por el servidor: no se recalcula nada.
-
 String porcentaje(double confianza) => '${(confianza * 100).toStringAsFixed(0)} %';
 
 const _verde = Color(0xFF2E7D32);
@@ -18,7 +16,7 @@ class _Fila {
   const _Fila(this.talla, this.confianza, this.elegida, this.razonDescarte);
 }
 
-// Las tallas que propuso el modelo (y las que revisaron las reglas), con su barra y su resultado.
+// Tallas del ranking con su barra y su resultado.
 class RankingTallas extends StatelessWidget {
   final Recomendacion pedido;
 
@@ -30,7 +28,7 @@ class RankingTallas extends StatelessWidget {
       for (final item in pedido.ranking) item.talla: item.confianza,
       for (final d in pedido.descartadas) d.talla: d.confianza,
     };
-    // La talla elegida puede no estar en el ranking (0 % del modelo): se agrega al final.
+    // La talla elegida puede no estar en el ranking (menos de 1 % del modelo): se agrega al final.
     confianzas.putIfAbsent(pedido.talla, () => pedido.confianza);
     return [
       for (final entrada in confianzas.entries)
